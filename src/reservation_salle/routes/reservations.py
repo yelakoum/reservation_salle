@@ -12,7 +12,13 @@ from reservation_salle.security import get_current_user
 router = APIRouter(prefix="/reservations", tags=["Réservations"])
 
 
-@router.get("", response_model=list[ReservationOut])
+@router.get(
+    "",
+    response_model=list[ReservationOut],
+    summary="Lister les réservations",
+    description="Liste toutes les réservations, triées par date de début.",
+    responses={401: {"description": "Non authentifié"}},
+)
 def lister_reservations(
     db: Session = Depends(get_db), _: Collaborateur = Depends(get_current_user)
 ):
@@ -20,7 +26,18 @@ def lister_reservations(
     return db.scalars(select(Reservation).order_by(Reservation.date_debut)).all()
 
 
-@router.delete("/{reservation_id}", status_code=status.HTTP_204_NO_CONTENT)
+@router.delete(
+    "/{reservation_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+    summary="Annuler une réservation",
+    description="Un collaborateur annule uniquement ses propres réservations ; "
+    "l'office manager peut annuler n'importe laquelle.",
+    responses={
+        401: {"description": "Non authentifié"},
+        403: {"description": "Réservation d'un autre collaborateur"},
+        404: {"description": "Ressource introuvable"},
+    },
+)
 def annuler_reservation(
     reservation_id: int,
     db: Session = Depends(get_db),
