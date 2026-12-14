@@ -1,5 +1,7 @@
 """Routes de gestion des salles et de leurs réservations."""
 
+import logging
+
 from fastapi import APIRouter, Depends, HTTPException, Response, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -14,6 +16,8 @@ from reservation_salle.schemas import (
     SalleUpdate,
 )
 from reservation_salle.security import get_current_user, require_role
+
+logger = logging.getLogger("reservation_salle")
 
 router = APIRouter(prefix="/salles", tags=["Salles"])
 
@@ -44,6 +48,7 @@ def creer_salle(
     db.add(salle)
     db.commit()
     db.refresh(salle)
+    logger.info("Salle créée salle_id=%s nom=%r", salle.id, salle.nom)
     return salle
 
 
@@ -110,6 +115,7 @@ def supprimer_salle(
     salle = get_salle_ou_404(salle_id, db)
     db.delete(salle)
     db.commit()
+    logger.info("Salle supprimée salle_id=%s", salle_id)
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
@@ -162,6 +168,11 @@ def creer_reservation(
         )
     )
     if chevauchement is not None:
+        logger.warning(
+            "Réservation refusée (créneau occupé) salle_id=%s collaborateur_id=%s",
+            salle_id,
+            user.id,
+        )
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Créneau déjà réservé")
     reservation = Reservation(
         salle_id=salle_id,
@@ -172,4 +183,12 @@ def creer_reservation(
     db.add(reservation)
     db.commit()
     db.refresh(reservation)
+    logger.info(
+        "Réservation créée reservation_id=%s salle_id=%s collaborateur_id=%s debut=%s fin=%s",
+        reservation.id,
+        salle_id,
+        user.id,
+        reservation.date_debut.isoformat(),
+        reservation.date_fin.isoformat(),
+    )
     return reservation

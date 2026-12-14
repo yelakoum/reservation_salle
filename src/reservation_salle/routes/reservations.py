@@ -1,5 +1,7 @@
 """Routes de consultation et d'annulation des réservations."""
 
+import logging
+
 from fastapi import APIRouter, Depends, HTTPException, Response, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -8,6 +10,8 @@ from reservation_salle.database import get_db
 from reservation_salle.models import Collaborateur, Reservation, Role
 from reservation_salle.schemas import ReservationOut
 from reservation_salle.security import get_current_user
+
+logger = logging.getLogger("reservation_salle")
 
 router = APIRouter(prefix="/reservations", tags=["Réservations"])
 
@@ -52,7 +56,18 @@ def annuler_reservation(
     if reservation is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Réservation introuvable")
     if user.role != Role.office_manager and reservation.collaborateur_id != user.id:
+        logger.warning(
+            "Annulation refusée reservation_id=%s collaborateur_id=%s", reservation_id, user.id
+        )
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Permission refusée")
+    salle_id = reservation.salle_id
     db.delete(reservation)
     db.commit()
+    logger.info(
+        "Réservation annulée reservation_id=%s salle_id=%s par collaborateur_id=%s role=%s",
+        reservation_id,
+        salle_id,
+        user.id,
+        user.role.value,
+    )
     return Response(status_code=status.HTTP_204_NO_CONTENT)
