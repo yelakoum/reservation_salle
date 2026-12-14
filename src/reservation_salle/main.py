@@ -1,10 +1,17 @@
 """Point d'entrée de l'API de réservation de salles."""
 
+import logging
 from importlib.metadata import version
 
 from fastapi import FastAPI
 
 from reservation_salle.routes import auth, reservations, salles
+
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s %(levelname)s %(name)s %(message)s",
+)
+logger = logging.getLogger("reservation_salle")
 
 app = FastAPI(
     title="Réservation de salles",
