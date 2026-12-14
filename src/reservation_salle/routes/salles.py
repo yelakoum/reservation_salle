@@ -26,7 +26,14 @@ def get_salle_ou_404(salle_id: int, db: Session) -> Salle:
     return salle
 
 
-@router.post("", response_model=SalleOut, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "",
+    response_model=SalleOut,
+    status_code=status.HTTP_201_CREATED,
+    summary="Créer une salle",
+    description="Crée une salle au statut `disponible`. Réservé à l'office manager.",
+    responses={401: {"description": "Non authentifié"}, 403: {"description": "Permission refusée (rôle office_manager requis)"}},
+)
 def creer_salle(
     donnees: SalleCreate,
     db: Session = Depends(get_db),
@@ -40,13 +47,26 @@ def creer_salle(
     return salle
 
 
-@router.get("", response_model=list[SalleOut])
+@router.get(
+    "",
+    response_model=list[SalleOut],
+    summary="Lister les salles",
+    description="Liste toutes les salles avec leur capacité et leur statut.",
+    responses={401: {"description": "Non authentifié"}},
+)
 def lister_salles(db: Session = Depends(get_db), _: Collaborateur = Depends(get_current_user)):
     """Liste toutes les salles (utilisateur authentifié)."""
     return db.scalars(select(Salle).order_by(Salle.id)).all()
 
 
-@router.patch("/{salle_id}", response_model=SalleOut)
+@router.patch(
+    "/{salle_id}",
+    response_model=SalleOut,
+    summary="Modifier une salle",
+    description="Modifie le nom, le statut (`disponible` / `bloquee`) ou la capacité. "
+    "La capacité ne peut changer que sur une salle bloquée. Réservé à l'office manager.",
+    responses={401: {"description": "Non authentifié"}, 403: {"description": "Permission refusée (rôle office_manager requis)"}, 404: {"description": "Ressource introuvable"}, 409: {"description": "Conflit avec une règle de gestion"}},
+)
 def modifier_salle(
     salle_id: int,
     donnees: SalleUpdate,
@@ -74,7 +94,13 @@ def modifier_salle(
     return salle
 
 
-@router.delete("/{salle_id}", status_code=status.HTTP_204_NO_CONTENT)
+@router.delete(
+    "/{salle_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+    summary="Supprimer une salle",
+    description="Supprime la salle et toutes ses réservations. Réservé à l'office manager.",
+    responses={401: {"description": "Non authentifié"}, 403: {"description": "Permission refusée (rôle office_manager requis)"}, 404: {"description": "Ressource introuvable"}},
+)
 def supprimer_salle(
     salle_id: int,
     db: Session = Depends(get_db),
@@ -87,7 +113,13 @@ def supprimer_salle(
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
-@router.get("/{salle_id}/reservations", response_model=list[ReservationOut])
+@router.get(
+    "/{salle_id}/reservations",
+    response_model=list[ReservationOut],
+    summary="Lister les réservations d'une salle",
+    description="Réservations de la salle, triées par date de début.",
+    responses={401: {"description": "Non authentifié"}, 404: {"description": "Ressource introuvable"}},
+)
 def lister_reservations_salle(
     salle_id: int, db: Session = Depends(get_db), _: Collaborateur = Depends(get_current_user)
 ):
@@ -99,7 +131,14 @@ def lister_reservations_salle(
 
 
 @router.post(
-    "/{salle_id}/reservations", response_model=ReservationOut, status_code=status.HTTP_201_CREATED
+    "/{salle_id}/reservations",
+    response_model=ReservationOut,
+    status_code=status.HTTP_201_CREATED,
+    summary="Réserver une salle",
+    description="Réserve la salle sur la période [date_debut, date_fin[ au nom de l'utilisateur "
+    "connecté. Refus si la salle est bloquée ou si le créneau est déjà pris (409), "
+    "ou si date_fin <= date_debut (422).",
+    responses={401: {"description": "Non authentifié"}, 404: {"description": "Ressource introuvable"}, 409: {"description": "Conflit avec une règle de gestion"}},
 )
 def creer_reservation(
     salle_id: int,
