@@ -2,10 +2,12 @@
 
 from fastapi import FastAPI
 
-from reservation_salle.routes import auth
+from reservation_salle.routes import auth, reservations, salles
 
 app = FastAPI(title="Réservation de salles")
 app.include_router(auth.router)
+app.include_router(salles.router)
+app.include_router(reservations.router)
 
 
 @app.get("/health")
