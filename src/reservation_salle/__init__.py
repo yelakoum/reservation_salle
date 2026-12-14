@@ -1,2 +1,1 @@
-def main() -> None:
-    print("Hello from reservation-salle!")
+"""API de réservation de salles de réunion (FastAPI + SQLAlchemy)."""

@@ -1,3 +1,5 @@
+"""Modèles SQLAlchemy : Collaborateur, Salle et Reservation."""
+
 import enum
 from datetime import datetime
 
@@ -10,11 +12,15 @@ from reservation_salle.database import Base
 # ---------- Les énumérations : une liste de valeurs autorisées ----------
 
 class Role(str, enum.Enum):
+    """Rôle d'un utilisateur."""
+
     collaborateur = "collaborateur"
     office_manager = "office_manager"
 
 
 class StatutSalle(str, enum.Enum):
+    """État administratif d'une salle (une salle bloquée n'est pas réservable)."""
+
     disponible = "disponible"
     bloquee = "bloquee"
 
@@ -22,6 +28,8 @@ class StatutSalle(str, enum.Enum):
 # ---------- Table des collaborateurs ----------
 
 class Collaborateur(Base):
+    """Utilisateur de l'application."""
+
     __tablename__ = "collaborateurs"          # nom de la table dans la base
 
     id: Mapped[int] = mapped_column(primary_key=True)        # clé primaire
@@ -37,6 +45,8 @@ class Collaborateur(Base):
 # ---------- Table des salles ----------
 
 class Salle(Base):
+    """Salle de réunion."""
+
     __tablename__ = "salles"
 
     id: Mapped[int] = mapped_column(primary_key=True)
@@ -53,6 +63,8 @@ class Salle(Base):
 # ---------- Table des réservations ----------
 
 class Reservation(Base):
+    """Réservation d'une salle par un collaborateur sur [date_debut, date_fin[."""
+
     __tablename__ = "reservations"
 
     id: Mapped[int] = mapped_column(primary_key=True)
