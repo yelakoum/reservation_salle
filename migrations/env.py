@@ -17,11 +17,13 @@ if config.config_file_name is not None:
 # add your model's MetaData object here
 # for 'autogenerate' support
 # from myapp import mymodel
-from reservation_salle.database import Base
-from reservation_salle import models  # noqa: F401
+from reservation_salle import models  # noqa: F401  (enregistre les tables dans Base.metadata)
+from reservation_salle.database import DATABASE_URL, Base
 
 target_metadata = Base.metadata
-target_metadata = models.Base.metadata
+
+# La base visée suit la variable d'environnement DATABASE_URL (comme l'application)
+config.set_main_option("sqlalchemy.url", DATABASE_URL)
 
 # other values from the config, defined by the needs of env.py,
 # can be acquired:
