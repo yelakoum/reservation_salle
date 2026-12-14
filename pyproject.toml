@@ -1,6 +1,6 @@
 [project]
 name = "reservation-salle"
-version = "1.0.0"
+version = "1.1.0"
 description = "API de réservation de salles de réunion"
 readme = "README.md"
 authors = [
