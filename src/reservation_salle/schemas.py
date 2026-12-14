@@ -10,10 +10,23 @@ from reservation_salle.models import Role, StatutSalle
 class CollaborateurCreate(BaseModel):
     """Corps de ``POST /collaborateurs``."""
 
-    nom: str = Field(min_length=1, max_length=100)
-    email: EmailStr
-    mot_de_passe: str = Field(min_length=6)
-    role: Role = Role.collaborateur
+    model_config = ConfigDict(
+        json_schema_extra={
+            "examples": [
+                {
+                    "nom": "Alice Martin",
+                    "email": "alice@example.com",
+                    "mot_de_passe": "secret123",
+                    "role": "collaborateur",
+                }
+            ]
+        }
+    )
+
+    nom: str = Field(min_length=1, max_length=100, description="Nom affiché")
+    email: EmailStr = Field(description="Email, sert d'identifiant de connexion")
+    mot_de_passe: str = Field(min_length=6, description="Mot de passe (6 caractères minimum)")
+    role: Role = Field(default=Role.collaborateur, description="collaborateur ou office_manager")
 
 
 class CollaborateurOut(BaseModel):
@@ -39,12 +52,18 @@ class Token(BaseModel):
 class SalleCreate(BaseModel):
     """Corps de ``POST /salles``."""
 
-    nom: str = Field(min_length=1, max_length=100)
-    capacite: int = Field(gt=0)
+    model_config = ConfigDict(json_schema_extra={"examples": [{"nom": "Salle A", "capacite": 10}]})
+
+    nom: str = Field(min_length=1, max_length=100, description="Nom de la salle")
+    capacite: int = Field(gt=0, description="Nombre de places (> 0)")
 
 
 class SalleUpdate(BaseModel):
     """Corps de ``PATCH /salles/{salle_id}`` : tous les champs sont optionnels."""
+
+    model_config = ConfigDict(
+        json_schema_extra={"examples": [{"statut": "bloquee", "capacite": 12}]}
+    )
 
     nom: str | None = Field(default=None, min_length=1, max_length=100)
     capacite: int | None = Field(default=None, gt=0)
@@ -67,8 +86,14 @@ class SalleOut(BaseModel):
 class ReservationCreate(BaseModel):
     """Corps de ``POST /salles/{salle_id}/reservations`` : période [début, fin[."""
 
-    date_debut: datetime
-    date_fin: datetime
+    model_config = ConfigDict(
+        json_schema_extra={
+            "examples": [{"date_debut": "2026-01-01T10:00:00", "date_fin": "2026-01-01T11:00:00"}]
+        }
+    )
+
+    date_debut: datetime = Field(description="Début de la réservation (ISO 8601)")
+    date_fin: datetime = Field(description="Fin de la réservation, exclue (ISO 8601)")
 
     @model_validator(mode="after")
     def verifier_periode(self):

@@ -1,3 +1,5 @@
+"""Connexion à la base de données et session SQLAlchemy."""
+
 import os
 
 from sqlalchemy import create_engine
@@ -11,10 +13,11 @@ SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
 
 class Base(DeclarativeBase):
-    pass
+    """Base déclarative commune à tous les modèles."""
 
 
 def get_db():
+    """Dépendance FastAPI : ouvre une session et la ferme après la requête."""
     db = SessionLocal()
     try:
         yield db
